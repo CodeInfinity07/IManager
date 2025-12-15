@@ -88,7 +88,15 @@ socket_status table:
 - last_connected, last_disconnected, last_error
 - created_at, updated_at
 - connection_count, disconnection_count, error_count
+- access_token, duid, idfa, token_name, snuid, email, device_token (ID token credentials)
 ```
+
+**ID Token Credentials Feature**
+- Users can store ID token credentials (AT, duid, idfa, name, snuid, email, DT) per club
+- Click the key icon in the "ID TOKEN" column to open the credentials dialog
+- Paste JSON data and click "Parse JSON" to extract fields automatically
+- Filled key icon indicates credentials are stored for that club
+- Database columns are auto-created on startup via migration
 
 **Note on Drizzle Configuration**
 While Drizzle ORM is configured in the project (drizzle.config.ts with PostgreSQL dialect), the actual runtime implementation uses MySQL 2 directly. The schema definition in `shared/schema.ts` defines PostgreSQL tables but these are not actively used. This suggests potential future migration or partial implementation.
