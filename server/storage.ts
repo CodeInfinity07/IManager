@@ -1,10 +1,21 @@
 import { type BotConnection } from "@shared/schema";
 import { query } from "./db";
 
+export interface IdTokenData {
+  accessToken?: string | null;
+  duid?: string | null;
+  idfa?: string | null;
+  tokenName?: string | null;
+  snuid?: string | null;
+  email?: string | null;
+  deviceToken?: string | null;
+}
+
 export interface IStorage {
   getAllBotConnections(): Promise<BotConnection[]>;
   searchBotConnections(searchQuery?: string, statusFilter?: string): Promise<BotConnection[]>;
   getBotConnectionById(id: number): Promise<BotConnection | undefined>;
+  updateIdTokens(id: number, tokens: IdTokenData): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -16,7 +27,9 @@ export class DatabaseStorage implements IStorage {
         last_connected as lastConnected, last_disconnected as lastDisconnected,
         last_error as lastError, created_at as createdAt, updated_at as updatedAt,
         connection_count as connectionCount, disconnection_count as disconnectionCount,
-        error_count as errorCount
+        error_count as errorCount,
+        access_token as accessToken, duid, idfa, token_name as tokenName,
+        snuid, email, device_token as deviceToken
       FROM socket_status
       ORDER BY updated_at DESC
     `);
@@ -31,7 +44,9 @@ export class DatabaseStorage implements IStorage {
         last_connected as lastConnected, last_disconnected as lastDisconnected,
         last_error as lastError, created_at as createdAt, updated_at as updatedAt,
         connection_count as connectionCount, disconnection_count as disconnectionCount,
-        error_count as errorCount
+        error_count as errorCount,
+        access_token as accessToken, duid, idfa, token_name as tokenName,
+        snuid, email, device_token as deviceToken
       FROM socket_status
       WHERE 1=1
     `;
@@ -67,12 +82,44 @@ export class DatabaseStorage implements IStorage {
         last_connected as lastConnected, last_disconnected as lastDisconnected,
         last_error as lastError, created_at as createdAt, updated_at as updatedAt,
         connection_count as connectionCount, disconnection_count as disconnectionCount,
-        error_count as errorCount
+        error_count as errorCount,
+        access_token as accessToken, duid, idfa, token_name as tokenName,
+        snuid, email, device_token as deviceToken
       FROM socket_status
       WHERE id = ?
     `, [id]);
     
     return result.rows[0];
+  }
+
+  async updateIdTokens(id: number, tokens: IdTokenData): Promise<boolean> {
+    try {
+      await query(`
+        UPDATE socket_status 
+        SET 
+          access_token = ?,
+          duid = ?,
+          idfa = ?,
+          token_name = ?,
+          snuid = ?,
+          email = ?,
+          device_token = ?
+        WHERE id = ?
+      `, [
+        tokens.accessToken || null,
+        tokens.duid || null,
+        tokens.idfa || null,
+        tokens.tokenName || null,
+        tokens.snuid || null,
+        tokens.email || null,
+        tokens.deviceToken || null,
+        id
+      ]);
+      return true;
+    } catch (error) {
+      console.error('Error updating ID tokens:', error);
+      return false;
+    }
   }
 }
 

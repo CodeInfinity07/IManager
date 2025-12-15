@@ -44,6 +44,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update ID tokens for a bot connection
+  app.put("/api/bot-connections/:id/tokens", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: 'Invalid ID' });
+      }
+
+      const { accessToken, duid, idfa, tokenName, snuid, email, deviceToken } = req.body;
+
+      const success = await storage.updateIdTokens(id, {
+        accessToken,
+        duid,
+        idfa,
+        tokenName,
+        snuid,
+        email,
+        deviceToken
+      });
+
+      if (success) {
+        res.json({ message: 'ID tokens updated successfully' });
+      } else {
+        res.status(500).json({ error: 'Failed to update ID tokens' });
+      }
+    } catch (error) {
+      console.error('Error updating ID tokens:', error);
+      res.status(500).json({ error: 'Failed to update ID tokens' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

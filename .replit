@@ -37,3 +37,11 @@ externalPort = 80
 deploymentTarget = "autoscale"
 run = ["npm", "run", "start"]
 build = ["npm", "run", "build"]
+
+[userenv]
+
+[userenv.shared]
+MYSQL_HOST = "94.72.106.77"
+MYSQL_PORT = "3306"
+MYSQL_USER = "ryzon"
+MYSQL_DATABASE = "ivex"
