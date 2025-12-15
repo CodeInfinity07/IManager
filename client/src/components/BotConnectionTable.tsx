@@ -114,8 +114,8 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
   };
 
   const truncateUid = (uid: string) => {
-    if (uid.length <= 20) return uid;
-    return uid.substring(0, 20) + "...";
+    if (uid.length <= 14) return uid;
+    return uid.substring(0, 14) + "...";
   };
 
   const formatDomainUrl = (domain: string | null) => {
@@ -156,7 +156,7 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
                   <SortIcon field="clubName" />
                 </Button>
               </TableHead>
-              <TableHead className="w-[180px]">
+              <TableHead className="w-[140px]">
                 <Button
                   variant="ghost"
                   size="sm"
