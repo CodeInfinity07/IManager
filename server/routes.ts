@@ -75,6 +75,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update is_active status for a bot connection
+  app.patch("/api/bot-connections/:id/active", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: 'Invalid ID' });
+      }
+
+      const { isActive } = req.body;
+      if (typeof isActive !== 'boolean') {
+        return res.status(400).json({ error: 'isActive must be a boolean' });
+      }
+
+      const success = await storage.updateIsActive(id, isActive);
+
+      if (success) {
+        res.json({ message: 'Status updated successfully', isActive });
+      } else {
+        res.status(500).json({ error: 'Failed to update status' });
+      }
+    } catch (error) {
+      console.error('Error updating is_active:', error);
+      res.status(500).json({ error: 'Failed to update status' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

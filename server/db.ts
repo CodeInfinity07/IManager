@@ -34,6 +34,7 @@ export async function runMigrations() {
     { name: 'snuid', type: 'VARCHAR(255)' },
     { name: 'email', type: 'VARCHAR(255)' },
     { name: 'device_token', type: 'TEXT' },
+    { name: 'is_active', type: 'BOOLEAN DEFAULT TRUE' },
   ];
 
   for (const column of columns) {

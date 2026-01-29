@@ -16,6 +16,7 @@ export interface IStorage {
   searchBotConnections(searchQuery?: string, statusFilter?: string): Promise<BotConnection[]>;
   getBotConnectionById(id: number): Promise<BotConnection | undefined>;
   updateIdTokens(id: number, tokens: IdTokenData): Promise<boolean>;
+  updateIsActive(id: number, isActive: boolean): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -29,7 +30,8 @@ export class DatabaseStorage implements IStorage {
         connection_count as connectionCount, disconnection_count as disconnectionCount,
         error_count as errorCount,
         access_token as accessToken, duid, idfa, token_name as tokenName,
-        snuid, email, device_token as deviceToken
+        snuid, email, device_token as deviceToken,
+        COALESCE(is_active, 1) as isActive
       FROM socket_status
       ORDER BY updated_at DESC
     `);
@@ -46,7 +48,8 @@ export class DatabaseStorage implements IStorage {
         connection_count as connectionCount, disconnection_count as disconnectionCount,
         error_count as errorCount,
         access_token as accessToken, duid, idfa, token_name as tokenName,
-        snuid, email, device_token as deviceToken
+        snuid, email, device_token as deviceToken,
+        COALESCE(is_active, 1) as isActive
       FROM socket_status
       WHERE 1=1
     `;
@@ -84,7 +87,8 @@ export class DatabaseStorage implements IStorage {
         connection_count as connectionCount, disconnection_count as disconnectionCount,
         error_count as errorCount,
         access_token as accessToken, duid, idfa, token_name as tokenName,
-        snuid, email, device_token as deviceToken
+        snuid, email, device_token as deviceToken,
+        COALESCE(is_active, 1) as isActive
       FROM socket_status
       WHERE id = ?
     `, [id]);
@@ -118,6 +122,20 @@ export class DatabaseStorage implements IStorage {
       return true;
     } catch (error) {
       console.error('Error updating ID tokens:', error);
+      return false;
+    }
+  }
+
+  async updateIsActive(id: number, isActive: boolean): Promise<boolean> {
+    try {
+      await query(`
+        UPDATE socket_status 
+        SET is_active = ?
+        WHERE id = ?
+      `, [isActive ? 1 : 0, id]);
+      return true;
+    } catch (error) {
+      console.error('Error updating is_active:', error);
       return false;
     }
   }

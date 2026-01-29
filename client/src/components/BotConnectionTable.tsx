@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table";
 import { ArrowUpDown, ArrowUp, ArrowDown, Key, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import StatusBadge from "./StatusBadge";
 import IdTokenDialog from "./IdTokenDialog";
 import { format } from "date-fns";
@@ -18,6 +19,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export interface BotConnectionData {
   id: number;
@@ -43,6 +46,7 @@ export interface BotConnectionData {
   snuid?: string | null;
   email?: string | null;
   deviceToken?: string | null;
+  isActive?: boolean | number;
 }
 
 interface BotConnectionTableProps {
@@ -57,6 +61,26 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>(null);
   const [selectedBot, setSelectedBot] = useState<BotConnectionData | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [updatingIds, setUpdatingIds] = useState<Set<number>>(new Set());
+  const queryClient = useQueryClient();
+
+  const handleToggleActive = async (bot: BotConnectionData) => {
+    const newIsActive = !bot.isActive;
+    setUpdatingIds(prev => new Set(prev).add(bot.id));
+    
+    try {
+      await apiRequest("PATCH", `/api/bot-connections/${bot.id}/active`, { isActive: newIsActive });
+      queryClient.invalidateQueries({ queryKey: ["/api/bot-connections"] });
+    } catch (error) {
+      console.error("Failed to update active status:", error);
+    } finally {
+      setUpdatingIds(prev => {
+        const next = new Set(prev);
+        next.delete(bot.id);
+        return next;
+      });
+    }
+  };
 
   const hasCredentials = (bot: BotConnectionData) => {
     return !!(bot.accessToken || bot.duid || bot.idfa || bot.snuid || bot.email || bot.deviceToken);
@@ -192,24 +216,29 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
                   <SortIcon field="lastConnected" />
                 </Button>
               </TableHead>
-              <TableHead className="w-[80px] text-right">
+              <TableHead className="w-[60px] text-right">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 px-2 text-xs font-semibold uppercase tracking-wide hover-elevate ml-auto"
+                  className="h-8 px-1 text-xs font-semibold uppercase tracking-wide hover-elevate ml-auto"
                   onClick={() => handleSort("connectionCount")}
                   data-testid="button-sort-connections"
                 >
-                  Connections
+                  Conn
                   <SortIcon field="connectionCount" />
                 </Button>
               </TableHead>
-              <TableHead className="w-[80px]">
+              <TableHead className="w-[70px]">
                 <div className="h-8 px-2 text-xs font-semibold uppercase tracking-wide flex items-center">
                   ID Token
                 </div>
               </TableHead>
-              <TableHead className="w-[100px]">
+              <TableHead className="w-[60px]">
+                <div className="h-8 px-2 text-xs font-semibold uppercase tracking-wide flex items-center">
+                  Active
+                </div>
+              </TableHead>
+              <TableHead className="w-[70px]">
                 <div className="h-8 px-2 text-xs font-semibold uppercase tracking-wide flex items-center">
                   Action
                 </div>
@@ -219,7 +248,7 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
           <TableBody>
             {sortedData.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
+                <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
                   No bot connections found
                 </TableCell>
               </TableRow>
@@ -276,6 +305,13 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      checked={Boolean(bot.isActive)}
+                      onCheckedChange={() => handleToggleActive(bot)}
+                      disabled={updatingIds.has(bot.id)}
+                    />
                   </TableCell>
                   <TableCell>
                     {bot.domain ? (

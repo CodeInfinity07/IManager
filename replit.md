@@ -89,6 +89,7 @@ socket_status table:
 - created_at, updated_at
 - connection_count, disconnection_count, error_count
 - access_token, duid, idfa, token_name, snuid, email, device_token (ID token credentials)
+- is_active (boolean, default true)
 ```
 
 **ID Token Credentials Feature**
@@ -97,6 +98,12 @@ socket_status table:
 - Paste JSON data and click "Parse JSON" to extract fields automatically
 - Filled key icon indicates credentials are stored for that club
 - Database columns are auto-created on startup via migration
+
+**Active/Inactive Toggle Feature**
+- Each bot has an "Active" toggle switch in the table
+- Toggle the switch to enable/disable a bot (saves to `is_active` database column)
+- Enabled bots show a blue toggle, disabled bots show a gray toggle
+- The `is_active` column is auto-created on startup via migration
 
 **Note on Drizzle Configuration**
 While Drizzle ORM is configured in the project (drizzle.config.ts with PostgreSQL dialect), the actual runtime implementation uses MySQL 2 directly. The schema definition in `shared/schema.ts` defines PostgreSQL tables but these are not actively used. This suggests potential future migration or partial implementation.
