@@ -216,19 +216,7 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
                   <SortIcon field="lastConnected" />
                 </Button>
               </TableHead>
-              <TableHead className="w-[60px] text-right">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-1 text-xs font-semibold uppercase tracking-wide hover-elevate ml-auto"
-                  onClick={() => handleSort("connectionCount")}
-                  data-testid="button-sort-connections"
-                >
-                  Conn
-                  <SortIcon field="connectionCount" />
-                </Button>
-              </TableHead>
-              <TableHead className="w-[70px]">
+                            <TableHead className="w-[70px]">
                 <div className="h-8 px-2 text-xs font-semibold uppercase tracking-wide flex items-center">
                   ID Token
                 </div>
@@ -248,7 +236,7 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
           <TableBody>
             {sortedData.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
                   No bot connections found
                 </TableCell>
               </TableRow>
@@ -277,10 +265,7 @@ export default function BotConnectionTable({ data }: BotConnectionTableProps) {
                   <TableCell className="text-sm text-muted-foreground" data-testid={`text-lastconnected-${bot.id}`}>
                     {formatDate(bot.lastConnected)}
                   </TableCell>
-                  <TableCell className="text-right font-mono text-sm" data-testid={`text-connectioncount-${bot.id}`}>
-                    {bot.connectionCount.toLocaleString()}
-                  </TableCell>
-                  <TableCell>
+                                    <TableCell>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
